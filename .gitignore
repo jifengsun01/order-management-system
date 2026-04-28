@@ -1,0 +1,26 @@
+# .NET
+**/bin/
+**/obj/
+**/*.user
+**/*.suo
+**/.vs/
+*.log
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+**/.cache/
+
+# Environment / secrets
+appsettings.Production.json
+.env
+.env.local
+
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
