@@ -56,17 +56,19 @@ public class OrdersController(AppDbContext db) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<OrderDetailDto>> Create(CreateOrderDto dto)
     {
+        var items = dto.Items.Select(i => new OrderItem
+        {
+            ProductName = i.ProductName,
+            Quantity = i.Quantity,
+            UnitPrice = i.UnitPrice
+        }).ToList();
+
         var order = new Order
         {
             CustomerName = dto.CustomerName,
-            TotalAmount = dto.TotalAmount,
+            TotalAmount = items.Sum(i => i.Quantity * i.UnitPrice),
             CreatedAt = DateTime.UtcNow,
-            Items = dto.Items.Select(i => new OrderItem
-            {
-                ProductName = i.ProductName,
-                Quantity = i.Quantity,
-                UnitPrice = i.UnitPrice
-            }).ToList()
+            Items = items
         };
 
         db.Orders.Add(order);
@@ -92,13 +94,24 @@ public class OrdersController(AppDbContext db) : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateOrderDto dto)
     {
-        var order = await db.Orders.FindAsync(id);
+        var order = await db.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id);
         if (order is null) return NotFound();
 
         order.CustomerName = dto.CustomerName;
         order.Status = dto.Status;
-        await db.SaveChangesAsync();
 
+        db.OrderItems.RemoveRange(order.Items);
+        order.Items = dto.Items.Select(i => new OrderItem
+        {
+            ProductName = i.ProductName,
+            Quantity = i.Quantity,
+            UnitPrice = i.UnitPrice
+        }).ToList();
+        order.TotalAmount = order.Items.Sum(i => i.Quantity * i.UnitPrice);
+
+        await db.SaveChangesAsync();
         return NoContent();
     }
 

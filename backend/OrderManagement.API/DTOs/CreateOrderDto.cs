@@ -7,9 +7,6 @@ public class CreateOrderDto
     [Required, MaxLength(200)]
     public string CustomerName { get; set; } = string.Empty;
 
-    [Range(0, double.MaxValue)]
-    public decimal TotalAmount { get; set; }
-
     public List<CreateOrderItemDto> Items { get; set; } = [];
 }
 
